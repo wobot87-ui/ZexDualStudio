@@ -1,1 +1,88 @@
-.github/workflows/build-apk.yml
+name: Build ZEX Dual Studio APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Auto-organize files into Android structure
+        run: |
+          mkdir -p app/src/main/java/com/zex/dualstudio
+          mkdir -p app/src/main/res/layout
+          mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/assets
+
+          [ -f proguard-rules.pro ] && mv proguard-rules.pro app/
+          [ -f AndroidManifest.xml ] && mv AndroidManifest.xml app/src/main/
+          [ -f MainActivity.kt ] && mv MainActivity.kt app/src/main/java/com/zex/dualstudio/
+          [ -f activity_main.xml ] && mv activity_main.xml app/src/main/res/layout/
+          [ -f colors.xml ] && mv colors.xml app/src/main/res/values/
+          [ -f strings.xml ] && mv strings.xml app/src/main/res/values/
+          [ -f themes.xml ] && mv themes.xml app/src/main/res/values/
+          [ -f zex_dsp_inject.js ] && mv zex_dsp_inject.js app/src/main/assets/
+
+          cat <<'EOF' > app/build.gradle.kts
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+          android {
+              namespace = "com.zex.dualstudio"
+              compileSdk = 35
+              defaultConfig {
+                  applicationId = "com.zex.dualstudio"
+                  minSdk = 24
+                  targetSdk = 35
+                  versionCode = 100
+                  versionName = "1.0.0-ORIGINAL"
+              }
+              buildTypes {
+                  release {
+                      isMinifyEnabled = false
+                      proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+                  }
+              }
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions { jvmTarget = "17" }
+              buildFeatures { viewBinding = true }
+          }
+          dependencies {
+              implementation("androidx.core:core-ktx:1.15.0")
+              implementation("androidx.appcompat:appcompat:1.7.0")
+              implementation("com.google.android.material:material:1.12.0")
+              implementation("androidx.constraintlayout:constraintlayout:2.2.0")
+              implementation("androidx.webkit:webkit:1.12.1")
+              implementation("androidx.activity:activity-ktx:1.9.3")
+          }
+          EOF
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+
+      - name: Build Debug APK
+        run: gradle :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZEX-Dual-Studio-Debug-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          
