@@ -12,7 +12,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Auto-organize files into Android structure
+      - name: Auto-organize files & fix Gradle config
         run: |
           mkdir -p app/src/main/java/com/zex/dualstudio
           mkdir -p app/src/main/res/layout
@@ -27,6 +27,39 @@ jobs:
           [ -f strings.xml ] && mv strings.xml app/src/main/res/values/
           [ -f themes.xml ] && mv themes.xml app/src/main/res/values/
           [ -f zex_dsp_inject.js ] && mv zex_dsp_inject.js app/src/main/assets/
+
+          cat <<'EOF' > settings.gradle.kts
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "ZexDualStudio"
+          include(":app")
+          EOF
+
+          cat <<'EOF' > build.gradle.kts
+          plugins {
+              id("com.android.application") version "8.7.3" apply false
+              id("org.jetbrains.kotlin.android") version "2.0.21" apply false
+          }
+          EOF
+
+          cat <<'EOF' > gradle.properties
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          kotlin.code.style=official
+          android.nonTransitiveRClass=true
+          EOF
 
           cat <<'EOF' > app/build.gradle.kts
           plugins {
