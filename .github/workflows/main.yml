@@ -1,4 +1,4 @@
-name: Build ZEX Dual Studio APK
+name: Build ZEX Dual Studio APK (V40 FULL)
 
 on:
   push:
@@ -12,12 +12,14 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Auto-organize files, add logo & permissions
+      - name: Unpack V40 ZIP & configure Android project
         run: |
           mkdir -p app/src/main/java/com/zex/dualstudio
           mkdir -p app/src/main/res/layout
           mkdir -p app/src/main/res/values
-          mkdir -p app/src/main/assets
+          mkdir -p app/src/main/assets/sounds
+          mkdir -p app/src/main/assets/profiles
+          mkdir -p app/src/main/assets/branding
           mkdir -p app/src/main/res/mipmap-mdpi
           mkdir -p app/src/main/res/mipmap-hdpi
           mkdir -p app/src/main/res/mipmap-xhdpi
@@ -30,14 +32,50 @@ jobs:
           [ -f colors.xml ] && mv colors.xml app/src/main/res/values/
           [ -f strings.xml ] && mv strings.xml app/src/main/res/values/
           [ -f themes.xml ] && mv themes.xml app/src/main/res/values/
-          [ -f zex_dsp_inject.js ] && mv zex_dsp_inject.js app/src/main/assets/
 
-          LOGO_SRC=$(find . -maxdepth 2 -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) ! -path "./app/src/main/res/*" | head -n 1)
-          echo "Detected logo: $LOGO_SRC"
-          if [ -z "$LOGO_SRC" ]; then
-            echo "ERROR: Repo-te kono PNG/JPG logo file pawa jayni!"
+          V40_ZIP=$(find . -maxdepth 2 -type f -iname "*V40*.zip" | head -n 1)
+          if [ -z "$V40_ZIP" ]; then
+            echo "ERROR: V40 ZIP file not found in repo root!"
             exit 1
           fi
+          echo "Unpacking: $V40_ZIP"
+          rm -rf /tmp/v40_ext && mkdir -p /tmp/v40_ext
+          unzip -q -o "$V40_ZIP" -d /tmp/v40_ext
+
+          cp -f /tmp/v40_ext/sounds/*.wav app/src/main/assets/sounds/ 2>/dev/null || true
+          cp -f /tmp/v40_ext/profiles/*.json app/src/main/assets/profiles/ 2>/dev/null || true
+          cp -f /tmp/v40_ext/assets/* app/src/main/assets/branding/ 2>/dev/null || true
+          cp -f /tmp/v40_ext/inject_main.js app/src/main/assets/zex_dsp_inject.js 2>/dev/null || true
+
+          # Compatibility bridge so MainActivity controls V40 inject_main.js directly
+          cat <<'EOF' >> app/src/main/assets/zex_dsp_inject.js
+
+          // --- ZEX Dual Studio Native Bridge ---
+          window.__ZEX_UPDATE_CFG__ = (next) => {
+            window.postMessage({ __zexGoldSource: "BRIDGE", type: "V40_CONFIG", config: next || {} }, window.location.origin);
+          };
+          window.__ZEX_FIRE_BOOM__ = () => {
+            window.postMessage({ __zexGoldSource: "BRIDGE", type: "V40_TEST_BOOM" }, window.location.origin);
+          };
+          window.__ZEX_PLAY_BASE64__ = (b64, id) => {
+            try {
+              const bin = atob(b64);
+              const u8 = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+              window.postMessage({
+                __zexGoldSource: "BRIDGE",
+                type: "V40_SOUND_BUFFER",
+                id: id || "native_clip",
+                buffer: u8.buffer,
+                playOpts: { isAmbience: false, loop: false }
+              }, window.location.origin, [u8.buffer]);
+            } catch (_) {}
+          };
+          EOF
+
+          # Generate launcher icons from V40 icons/icon256.png (fallback: assets/dp_gold_v40.jpg)
+          LOGO_SRC="/tmp/v40_ext/icons/icon256.png"
+          [ ! -f "$LOGO_SRC" ] && LOGO_SRC="/tmp/v40_ext/assets/dp_gold_v40.jpg"
           python3 -c "import PIL" 2>/dev/null || pip3 install --quiet pillow
           python3 -c "
           from PIL import Image
@@ -45,12 +83,10 @@ jobs:
           for d, s in [('mipmap-mdpi',48),('mipmap-hdpi',72),('mipmap-xhdpi',96),('mipmap-xxhdpi',144),('mipmap-xxxhdpi',192)]:
               im.resize((s, s), Image.Resampling.LANCZOS).save(f'app/src/main/res/{d}/ic_launcher.png', 'PNG')
           "
-          ICON_ATTR='android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"'
 
-          cat <<EOF > app/src/main/AndroidManifest.xml
+          cat <<'EOF' > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
               <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -62,18 +98,16 @@ jobs:
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
               <uses-permission android:name="android.permission.WAKE_LOCK" />
-
               <uses-feature android:name="android.hardware.microphone" android:required="true" />
               <uses-feature android:name="android.hardware.camera" android:required="false" />
-
               <application
                   android:allowBackup="true"
-                  ${ICON_ATTR}
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher"
                   android:label="@string/app_name"
                   android:supportsRtl="true"
                   android:theme="@style/Theme.ZexDualStudio"
                   android:usesCleartextTraffic="false">
-
                   <activity
                       android:name=".MainActivity"
                       android:exported="true"
@@ -90,18 +124,11 @@ jobs:
 
           cat <<'EOF' > settings.gradle.kts
           pluginManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
+              repositories { google(); mavenCentral(); gradlePluginPortal() }
           }
           dependencyResolutionManagement {
               repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-              repositories {
-                  google()
-                  mavenCentral()
-              }
+              repositories { google(); mavenCentral() }
           }
           rootProject.name = "ZexDualStudio"
           include(":app")
@@ -133,8 +160,8 @@ jobs:
                   applicationId = "com.zex.dualstudio"
                   minSdk = 24
                   targetSdk = 35
-                  versionCode = 102
-                  versionName = "1.0.2-GOLD"
+                  versionCode = 140
+                  versionName = "4.0.0-GOLD-FULL"
               }
               buildTypes {
                   release {
