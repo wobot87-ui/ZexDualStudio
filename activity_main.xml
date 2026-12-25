@@ -1,0 +1,439 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/obsidian">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Original Top Pill Navigation Strip (NO 6-icon bottom bar!) -->
+        <LinearLayout
+            android:id="@+id/topPillStrip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/surface"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="8dp"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ZEX"
+                android:textColor="@color/cyan"
+                android:textStyle="bold"
+                android:textSize="15sp"
+                android:letterSpacing="0.12"
+                android:paddingEnd="10dp" />
+
+            <Button
+                android:id="@+id/btnNavDeck"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:text="DECK"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:backgroundTint="@color/cyan"
+                android:textColor="@color/obsidian"
+                android:padding="0dp" />
+
+            <Button
+                android:id="@+id/btnNavAudio"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:text="AUDIO"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:backgroundTint="@color/surface_card"
+                android:textColor="@color/text_muted"
+                android:padding="0dp" />
+
+            <Button
+                android:id="@+id/btnNavClips"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:text="CLIPS"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:backgroundTint="@color/surface_card"
+                android:textColor="@color/text_muted"
+                android:padding="0dp" />
+
+            <Button
+                android:id="@+id/btnNavConfig"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_weight="1"
+                android:text="SETUP"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:backgroundTint="@color/surface_card"
+                android:textColor="@color/text_muted"
+                android:padding="0dp" />
+        </LinearLayout>
+
+        <!-- DECK VIEW: Isolated Session A & Session B WebViews -->
+        <LinearLayout
+            android:id="@+id/viewDeck"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <!-- Slim Session Mode Strip -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/surface_card"
+                android:orientation="horizontal"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="5dp"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/txtSessionBadge"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="SESSION A • ACTIVE"
+                    android:textColor="@color/emerald"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnModeSingle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:text="FOCUS"
+                    android:textSize="9sp"
+                    android:backgroundTint="@color/cyan"
+                    android:textColor="@color/obsidian"
+                    android:layout_marginEnd="4dp" />
+
+                <Button
+                    android:id="@+id/btnModeDual"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:text="DUAL"
+                    android:textSize="9sp"
+                    android:backgroundTint="@color/surface"
+                    android:textColor="@color/text_muted" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/deckContainer"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <WebView
+                    android:id="@+id/webSessionA"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <View
+                    android:id="@+id/deckDivider"
+                    android:layout_width="match_parent"
+                    android:layout_height="2dp"
+                    android:background="@color/cyan"
+                    android:visibility="gone" />
+
+                <WebView
+                    android:id="@+id/webSessionB"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- AUDIO DSP VIEW -->
+        <ScrollView
+            android:id="@+id/viewAudio"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:padding="14dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="VOICE DSP &amp; BOOM ENGINE"
+                    android:textColor="@color/cyan"
+                    android:textStyle="bold"
+                    android:textSize="14sp"
+                    android:layout_marginBottom="10dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="10dp">
+
+                    <Button
+                        android:id="@+id/btnMicMute"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:text="MIC: ON"
+                        android:textStyle="bold"
+                        android:backgroundTint="@color/cyan"
+                        android:textColor="@color/obsidian" />
+
+                    <Button
+                        android:id="@+id/btnDuckLocal"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:text="DUCK OTHERS: OFF"
+                        android:textStyle="bold"
+                        android:backgroundTint="@color/crimson"
+                        android:textColor="@color/text_primary" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/lblGain"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Input Preamp Gain: +14 dB"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp" />
+                <SeekBar
+                    android:id="@+id/seekGain"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="24"
+                    android:progress="14"
+                    android:layout_marginBottom="10dp" />
+
+                <TextView
+                    android:id="@+id/lblBoom"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Boom-Boom Bass (125 Hz): +7 dB"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp" />
+                <SeekBar
+                    android:id="@+id/seekBoom"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="14"
+                    android:progress="7"
+                    android:layout_marginBottom="10dp" />
+
+                <TextView
+                    android:id="@+id/lblPresence"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Speaker Bite (2.2 kHz): +8 dB"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp" />
+                <SeekBar
+                    android:id="@+id/seekPresence"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="14"
+                    android:progress="8"
+                    android:layout_marginBottom="10dp" />
+
+                <TextView
+                    android:id="@+id/lblEcho"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Echo Mix (Zero Reverb): 22%"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp" />
+                <SeekBar
+                    android:id="@+id/seekEcho"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="80"
+                    android:progress="22"
+                    android:layout_marginBottom="10dp" />
+
+                <CheckBox
+                    android:id="@+id/chkWhisper"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Whisper-to-Loud Auto Leveler (Quiet → Loud)"
+                    android:textColor="@color/text_primary" />
+
+                <CheckBox
+                    android:id="@+id/chkClipInject"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Route Clips Through Full Injection Bus"
+                    android:textColor="@color/text_primary" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Safe brickwall limiter locked at -0.3 dBFS. Reverb disabled for dry punch."
+                    android:textColor="@color/text_muted"
+                    android:textSize="11sp"
+                    android:layout_marginTop="10dp" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- CLIPS VIEW -->
+        <ScrollView
+            android:id="@+id/viewClips"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:padding="14dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="SOUNDBOARD &amp; CUSTOM CLIPS"
+                    android:textColor="@color/violet"
+                    android:textStyle="bold"
+                    android:textSize="14sp"
+                    android:layout_marginBottom="10dp" />
+
+                <Button
+                    android:id="@+id/btnPickClip"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:text="+ ADD MP3 / WAV / OGG CLIP"
+                    android:backgroundTint="@color/violet"
+                    android:textColor="@color/text_primary"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="8dp" />
+
+                <Button
+                    android:id="@+id/btnPlayTestBoom"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:text="FIRE TEST BOOM INTO CALL"
+                    android:backgroundTint="@color/crimson"
+                    android:textColor="@color/text_primary"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="8dp" />
+
+                <Button
+                    android:id="@+id/btnStopClips"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:text="STOP ALL SOUNDS"
+                    android:backgroundTint="@color/surface_card"
+                    android:textColor="@color/cyan"
+                    android:layout_marginBottom="10dp" />
+
+                <TextView
+                    android:id="@+id/txtClipStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="No custom clip loaded yet."
+                    android:textColor="@color/text_muted"
+                    android:textSize="12sp"
+                    android:layout_marginBottom="8dp" />
+
+                <Button
+                    android:id="@+id/btnFireCustomClip"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:text="SEND LOADED CLIP TO ACTIVE SESSION"
+                    android:backgroundTint="@color/emerald"
+                    android:textColor="@color/obsidian"
+                    android:textStyle="bold"
+                    android:enabled="false" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- SETUP / CONFIG VIEW -->
+        <ScrollView
+            android:id="@+id/viewConfig"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:padding="14dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="DUAL SESSION SETUP &amp; LIMITS"
+                    android:textColor="@color/cyan"
+                    android:textStyle="bold"
+                    android:textSize="14sp"
+                    android:layout_marginBottom="8dp" />
+
+                <Button
+                    android:id="@+id/btnReloadActive"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:text="RELOAD ACTIVE INSTAGRAM SESSION"
+                    android:backgroundTint="@color/surface_card"
+                    android:textColor="@color/cyan"
+                    android:layout_marginBottom="8dp" />
+
+                <CheckBox
+                    android:id="@+id/chkSessionBClipOnly"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Session B Clip-Only Mode (No Mic Conflict)"
+                    android:textColor="@color/text_primary"
+                    android:layout_marginBottom="10dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="• Separate sessions use AndroidX WebKit Multi-Profile (ProfileStore) when supported by your device WebView.
+• Session B defaults to Clip-Only mode so Session A keeps clean hardware mic access.
+• Duck Others lowers incoming media volume inside the active WebView tab only.
+• Chrome/Quetta browser extensions cannot be loaded directly inside Android WebView; all DSP &amp; clips are built directly into this app."
+                    android:textColor="@color/text_muted"
+                    android:textSize="12sp"
+                    android:lineSpacingExtra="4dp" />
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
+
+    <!-- Original Floating Right-Edge Quick Swap Pill -->
+    <Button
+        android:id="@+id/fabSwapSession"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:layout_gravity="end|center_vertical"
+        android:layout_marginEnd="6dp"
+        android:text="⇄ B"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        android:backgroundTint="@color/violet"
+        android:textColor="@color/text_primary" />
+</FrameLayout>

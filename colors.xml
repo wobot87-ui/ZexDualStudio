@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="obsidian">#06070B</color>
+    <color name="surface">#0E121B</color>
+    <color name="surface_card">#151C2B</color>
+    <color name="stroke">#22304A</color>
+    <color name="cyan">#00E5FF</color>
+    <color name="crimson">#FF2A5F</color>
+    <color name="violet">#9D4EDD</color>
+    <color name="emerald">#00E676</color>
+    <color name="text_primary">#F4F7FC</color>
+    <color name="text_muted">#8DA0BE</color>
+</resources>
